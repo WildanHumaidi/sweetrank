@@ -1,0 +1,24 @@
+# Kredensial lokal
+.env
+
+# Editor / OS
+.vscode/
+*.code-workspace
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log & cache
+*.log
+*.bak
+*.tmp
+*.old
+*.swp
+
+# Dependensi (kalau nanti pakai composer/npm)
+/vendor/
+/node_modules/
+
+# Upload buatan pengguna (gambar menu contoh tetap di-commit)
+uploads/*.tmp

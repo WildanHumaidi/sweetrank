@@ -1,16 +1,24 @@
 -- =========================================================
--- Database: Sistem Informasi Penunjang Keputusan
--- Rekomendasi Menu Penjualan Donat & Bomboloni (Metode SAW)
--- Import file ini via phpMyAdmin (XAMPP)
+-- Database: SweetRank
+-- SPK Rekomendasi Menu Donat & Bomboloni (Metode SAW)
+--
+-- Import file ini via phpMyAdmin atau:  mysql -u root < database.sql
+--
+-- PERHATIAN: file ini MENGHAPUS lalu membuat ulang database db_spk_donat.
+-- Semua data lama di database tersebut akan hilang.
+-- Kalau tidak ingin data lama hilang, hapus baris DROP DATABASE di bawah.
 -- =========================================================
 
-CREATE DATABASE IF NOT EXISTS db_spk_donat;
+DROP DATABASE IF EXISTS db_spk_donat;
+CREATE DATABASE db_spk_donat
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_general_ci;
 USE db_spk_donat;
 
 -- =========================================================
 -- 1. Tabel Admin
 -- =========================================================
-CREATE TABLE admin (
+CREATE TABLE IF NOT EXISTS admin (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nama_lengkap VARCHAR(100) NOT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -25,7 +33,7 @@ INSERT INTO admin (nama_lengkap, username, password) VALUES
 -- =========================================================
 -- 2. Tabel Kategori
 -- =========================================================
-CREATE TABLE kategori (
+CREATE TABLE IF NOT EXISTS kategori (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nama_kategori VARCHAR(50) NOT NULL
 );
@@ -35,7 +43,7 @@ INSERT INTO kategori (nama_kategori) VALUES ('Donat'), ('Bomboloni');
 -- =========================================================
 -- 3. Tabel Pengaturan (info toko: alamat, jam operasional)
 -- =========================================================
-CREATE TABLE pengaturan (
+CREATE TABLE IF NOT EXISTS pengaturan (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nama_toko VARCHAR(100) NOT NULL,
     alamat TEXT,
@@ -49,7 +57,7 @@ INSERT INTO pengaturan (nama_toko, alamat, jam_buka, jam_tutup) VALUES
 -- =========================================================
 -- 4. Tabel Menu
 -- =========================================================
-CREATE TABLE menu (
+CREATE TABLE IF NOT EXISTS menu (
     id INT AUTO_INCREMENT PRIMARY KEY,
     kategori_id INT NOT NULL,
     nama_menu VARCHAR(100) NOT NULL,
@@ -68,7 +76,7 @@ CREATE TABLE menu (
 -- =========================================================
 -- 5. Tabel Penjualan (header transaksi)
 -- =========================================================
-CREATE TABLE penjualan (
+CREATE TABLE IF NOT EXISTS penjualan (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tanggal_penjualan DATE NOT NULL,
     total_pendapatan DECIMAL(12,2) DEFAULT 0,
@@ -79,7 +87,7 @@ CREATE TABLE penjualan (
 -- =========================================================
 -- 6. Tabel Detail Penjualan
 -- =========================================================
-CREATE TABLE detail_penjualan (
+CREATE TABLE IF NOT EXISTS detail_penjualan (
     id INT AUTO_INCREMENT PRIMARY KEY,
     penjualan_id INT NOT NULL,
     menu_id INT NOT NULL,
@@ -95,7 +103,7 @@ CREATE TABLE detail_penjualan (
 -- =========================================================
 -- 7. Tabel Kriteria SAW
 -- =========================================================
-CREATE TABLE kriteria (
+CREATE TABLE IF NOT EXISTS kriteria (
     id INT AUTO_INCREMENT PRIMARY KEY,
     kode_kriteria VARCHAR(10) NOT NULL UNIQUE,
     nama_kriteria VARCHAR(100) NOT NULL,
@@ -116,7 +124,7 @@ INSERT INTO kriteria (kode_kriteria, nama_kriteria, tipe, bobot) VALUES
 --      c2_frekuensi  = C2 Frekuensi Transaksi
 --      c3_perputaran = C3 Perputaran Stok (%)
 -- =========================================================
-CREATE TABLE hasil_saw (
+CREATE TABLE IF NOT EXISTS hasil_saw (
     id INT AUTO_INCREMENT PRIMARY KEY,
     menu_id INT NOT NULL,
     periode VARCHAR(20) NOT NULL,
@@ -134,7 +142,7 @@ CREATE TABLE hasil_saw (
 -- =========================================================
 -- 9. Tabel Percobaan Login (untuk pembatasan percobaan login)
 -- =========================================================
-CREATE TABLE login_attempts (
+CREATE TABLE IF NOT EXISTS login_attempts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     ip_address VARCHAR(45) NOT NULL,
     username VARCHAR(50) NOT NULL DEFAULT '',

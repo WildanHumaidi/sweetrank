@@ -6,19 +6,44 @@ Stack: **PHP native (>= 8.0) + MySQL/MariaDB** + **Vanilla JS**. Tanpa framework
 
 ---
 
-## 1. Cara Menjalankan (XAMPP)
+## 1. Cara Menjalankan
+
+Aplikasi ini berjalan di PHP + MySQL apa pun. Instruksi di bawah mencakup **XAMPP** dan **Laragon**.
+
+### 1a. XAMPP
 
 1. Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel.
-2. Copy seluruh folder project ini ke dalam `htdocs`, contoh:
-   ```
-   C:\xampp\htdocs\spk_donat
-   ```
+2. Copy seluruh folder project ini ke dalam `htdocs`, contoh `C:\xampp\htdocs\spk_donat`.
 3. Buka `http://localhost/phpmyadmin` → tab **Import** → pilih `database.sql` → **Go**.
-   File ini membuat database `db_spk_donat`, semua tabel, 18 data menu contoh, kriteria SAW, dan akun admin.
-4. Akses aplikasi:
-   - Halaman pelanggan: `http://localhost/spk_donat/index.php`
-   - Halaman rekomendasi: `http://localhost/spk_donat/rekomendasi.php`
-   - Login admin: `http://localhost/spk_donat/login.php`
+4. Akses `http://localhost/spk_donat/index.php`.
+
+### 1b. Laragon
+
+1. Clone project ke folder `www` Laragon (bisa langsung di situ, tidak perlu disalin ke subfolder):
+   ```bash
+   cd C:\laragon\www
+   git clone https://github.com/WildanHumaidi/sweetrank.git
+   cd sweetrank
+   ```
+2. **Start All** di Laragon (menjalankan Apache/Nginx + MySQL sekaligus).
+3. Import database lewat salah satu cara:
+   - **GUI:** menu **Database** di Laragon → buka HeidiSQL/phpMyAdmin → jalankan isi `database.sql`, atau
+   - **Terminal** (paling cepat):
+     ```bash
+     mysql -u root < database.sql
+     ```
+4. Buka `http://localhost/sweetrank/` (Laragon otomatis membuat virtual host `sweetrank.test` kalau fitur auto-host aktif — dua-duanya bisa dipakai).
+
+Catatan Laragon:
+- Laragon default-nya memakai **root tanpa password**, sama seperti XAMPP, jadi tidak perlu membuat `.env`.
+- Kalau versi MySQL Laragon berbeda, `database.sql` tetap bisa diimport apa adanya (tidak memakai fitur khusus XAMPP).
+- Kalau folder hasil clone bukan bernama `sweetrank`, sesuaikan URL-nya dengan nama folder tersebut.
+
+### Akses Aplikasi
+
+- Halaman pelanggan: `/index.php`
+- Halaman rekomendasi: `/rekomendasi.php`
+- Login admin: `/login.php`
 
 ---
 
@@ -158,7 +183,20 @@ ke internet, tambahkan HTTPS dan ganti kredensial default.
 
 ---
 
-## 8. Pengembangan Lanjutan
+## 8. Troubleshooting saat Pindah Komputer
+
+| Gejala | Penyebab | Solusi |
+|--------|----------|--------|
+| `Koneksi database gagal: Unknown database 'db_spk_donat'` | `database.sql` belum diimport | Import ulang `database.sql` |
+| `Access denied for user 'root'@'localhost'` | Laragon/MySQL lain memakai password root | Buat `.env` dari `.env.example` lalu isi `DB_PASS` |
+| Halaman putih / 404 di Laragon | Folder bukan di `www`, atau nama folder beda | Pastikan project ada di `C:\laragon\www\<nama>` dan akses `http://localhost/<nama>/` |
+| `Call to undefined function mysqli_connect` | Ekstensi `mysqli` belum aktif | Laragon: Menu → PHP → Extensions → centang `mysqli` |
+| Data tidak muncul setelah ganti jam komputer | Zona waktu PHP vs MySQL beda | Sudah ditangani otomatis; kalau tetap aneh, set `APP_TIMEZONE` di `.env` |
+| Login bilang "terlalu banyak percobaan" padahal baru coba | Catatan percobaan dari sesi lama | `DELETE FROM login_attempts;` lewat phpMyAdmin/HeidiSQL |
+
+---
+
+## 9. Pengembangan Lanjutan
 
 - Fitur upload gambar menu langsung dari UI (kolom `gambar` dan folder `uploads/` sudah tersedia).
 - Ekspor laporan ke Excel/CSV.

@@ -87,7 +87,8 @@ function catatLoginAttempt($username, $berhasil) {
 function cekLoginTerkunci($username) {
     $conn = getConnection();
     $ip = clientIp();
-    $batas = date('Y-m-d H:i:s', strtotime('-' . LOGIN_WINDOW_MINUTES . ' minutes'));
+    // Pakai waktuDb() agar zona waktu MySQL yang berbeda tidak merusak hitungan
+    $batas = waktuDb('-' . LOGIN_WINDOW_MINUTES . ' minutes');
 
     // Hitung gagal per IP
     $stmt = $conn->prepare("SELECT COUNT(*) AS n, MIN(attempted_at) AS pertama
@@ -146,7 +147,8 @@ function resetLoginAttempts($username) {
  */
 function bersihkanLoginAttempts() {
     $conn = getConnection();
-    $batas = date('Y-m-d H:i:s', strtotime('-24 hours'));
+    // Simpan juga waktu kedaluwarsa berbasis zona waktu MySQL
+    $batas = waktuDb('-24 hours');
     $stmt = $conn->prepare("DELETE FROM login_attempts WHERE attempted_at < ?");
     if ($stmt) {
         $stmt->bind_param("s", $batas);
